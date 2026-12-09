@@ -95,12 +95,9 @@ func update_audio(channel_name:= "", path := "", settings_overrides := {}) -> vo
 		return
 
 	## Determine audio settings
-	## TODO use .merged after dropping 4.2 support
-	var audio_settings: Dictionary = DialogicUtil.get_audio_channel_defaults().get(channel_name, {})
-	audio_settings.merge(
+	var audio_settings: Dictionary = DialogicUtil.get_audio_channel_defaults().get(channel_name, {}).merged(
 		{"volume":0, "audio_bus":"", "fade_length":0.0, "loop":true, "sync_channel":""}
-	)
-	audio_settings.merge(settings_overrides, true)
+		).merged(settings_overrides, true)
 
 	## Handle previous audio on channel
 	if is_channel_playing(channel_name):
@@ -124,7 +121,7 @@ func update_audio(channel_name:= "", path := "", settings_overrides := {}) -> vo
 		return
 
 	info[channel_name] = {'path':path, 'settings_overrides':settings_overrides}
-	audio_started.emit(info[channel_name])
+	audio_started.emit({'path':path, 'channel':channel_name}.merged(audio_settings))
 
 	var new_player := AudioStreamPlayer.new()
 	if channel_name:
